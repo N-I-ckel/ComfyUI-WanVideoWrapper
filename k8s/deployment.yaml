@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: comfyui-wanvideo
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+spec:
+  replicas: 1  # GPU制約により通常1
+  selector:
+    matchLabels:
+      app: comfyui-wanvideo
+  strategy:
+    type: Recreate  # ボリューム使用のため
+  template:
+    metadata:
+      labels:
+        app: comfyui-wanvideo
+    spec:
+      # GPU nodeへのスケジューリング
+      nodeSelector:
+        accelerator: nvidia-gpu  # 環境に応じて調整
+
+      # GPU tolerations（必要に応じて設定）
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+
+      containers:
+        - name: comfyui-wanvideo
+          image: comfyui-wanvideo:latest
+          imagePullPolicy: IfNotPresent
+
+          # ポート設定
+          ports:
+            - name: http
+              containerPort: 8188
+              protocol: TCP
+
+          # 環境変数（ConfigMapから）
+          envFrom:
+            - configMapRef:
+                name: comfyui-wanvideo-config
+            # オプション: Secretから環境変数を読み込む
+            # - secretRef:
+            #     name: comfyui-wanvideo-secret
+
+          # リソース要求とリミット
+          resources:
+            requests:
+              cpu: "4"
+              memory: "16Gi"
+              nvidia.com/gpu: "1"  # GPU数
+            limits:
+              cpu: "8"
+              memory: "32Gi"
+              nvidia.com/gpu: "1"
+
+          # ボリュームマウント
+          volumeMounts:
+            - name: models
+              mountPath: /app/ComfyUI/models
+            - name: output
+              mountPath: /app/ComfyUI/output
+            - name: huggingface-cache
+              mountPath: /root/.cache/huggingface
+            - name: shm
+              mountPath: /dev/shm
+
+          # ヘルスチェック
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8188
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8188
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # セキュリティコンテキスト
+          securityContext:
+            # GPU使用のため、特権が必要な場合があります
+            # privileged: true
+            capabilities:
+              add:
+                - SYS_ADMIN
+
+      # ボリューム定義
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: comfyui-models-pvc
+        - name: output
+          persistentVolumeClaim:
+            claimName: comfyui-output-pvc
+        - name: huggingface-cache
+          persistentVolumeClaim:
+            claimName: huggingface-cache-pvc
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
+
+      # 再起動ポリシー
+      restartPolicy: Always
+
+      # DNS設定
+      dnsPolicy: ClusterFirst

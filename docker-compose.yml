@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  comfyui-wanvideo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: comfyui-wanvideo:latest
+    container_name: comfyui-wanvideo
+
+    # GPU設定（NVIDIA Container Toolkit必須）
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # 環境変数
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - HF_HOME=/root/.cache/huggingface
+      - TRANSFORMERS_CACHE=/root/.cache/huggingface/transformers
+      - HF_HUB_CACHE=/root/.cache/huggingface/hub
+      # オプション: Hugging Face認証トークン（プライベートモデル用）
+      # - HF_TOKEN=${HF_TOKEN}
+      # オプション: プロキシ設定
+      # - HTTP_PROXY=${HTTP_PROXY}
+      # - HTTPS_PROXY=${HTTPS_PROXY}
+
+    # ポートマッピング
+    ports:
+      - "8188:8188"
+
+    # ボリュームマウント
+    volumes:
+      # モデルストレージ（永続化）
+      - comfyui-models:/app/ComfyUI/models
+      # 出力ファイル
+      - comfyui-output:/app/ComfyUI/output
+      # Hugging Faceキャッシュ
+      - huggingface-cache:/root/.cache/huggingface
+      # 入力ファイル（オプション）
+      - ./input:/app/ComfyUI/input
+      # カスタム設定（オプション）
+      # - ./extra_model_paths.yaml:/app/ComfyUI/extra_model_paths.yaml:ro
+
+    # 再起動ポリシー
+    restart: unless-stopped
+
+    # ネットワーク
+    networks:
+      - comfyui-network
+
+    # ヘルスチェック
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8188/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    # シェル起動時の設定
+    stdin_open: true
+    tty: true
+
+    # SHM設定（大きなモデル用）
+    shm_size: '8gb'
+
+# ボリューム定義
+volumes:
+  comfyui-models:
+    driver: local
+  comfyui-output:
+    driver: local
+  huggingface-cache:
+    driver: local
+
+# ネットワーク定義
+networks:
+  comfyui-network:
+    driver: bridge

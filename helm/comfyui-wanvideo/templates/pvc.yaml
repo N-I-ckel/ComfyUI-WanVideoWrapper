@@ -1,0 +1,56 @@
+{{- if .Values.persistence.models.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "comfyui-wanvideo.fullname" . }}-models
+  labels:
+    {{- include "comfyui-wanvideo.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.persistence.models.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.models.size }}
+  {{- if .Values.persistence.models.storageClass }}
+  storageClassName: {{ .Values.persistence.models.storageClass }}
+  {{- end }}
+{{- end }}
+
+{{- if .Values.persistence.output.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "comfyui-wanvideo.fullname" . }}-output
+  labels:
+    {{- include "comfyui-wanvideo.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.persistence.output.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.output.size }}
+  {{- if .Values.persistence.output.storageClass }}
+  storageClassName: {{ .Values.persistence.output.storageClass }}
+  {{- end }}
+{{- end }}
+
+{{- if .Values.persistence.huggingfaceCache.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "comfyui-wanvideo.fullname" . }}-huggingface-cache
+  labels:
+    {{- include "comfyui-wanvideo.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.persistence.huggingfaceCache.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.huggingfaceCache.size }}
+  {{- if .Values.persistence.huggingfaceCache.storageClass }}
+  storageClassName: {{ .Values.persistence.huggingfaceCache.storageClass }}
+  {{- end }}
+{{- end }}

@@ -1,0 +1,31 @@
+apiVersion: v2
+name: comfyui-wanvideo
+description: A Helm chart for ComfyUI with WanVideo Wrapper
+type: application
+version: 1.2.8
+appVersion: "1.2.8"
+
+keywords:
+  - comfyui
+  - ai
+  - video-generation
+  - wanvideo
+  - gpu
+
+home: https://github.com/kijai/ComfyUI-WanVideoWrapper
+sources:
+  - https://github.com/kijai/ComfyUI-WanVideoWrapper
+  - https://github.com/comfyanonymous/ComfyUI
+
+maintainers:
+  - name: ComfyUI-WanVideoWrapper Contributors
+    url: https://github.com/kijai/ComfyUI-WanVideoWrapper
+
+icon: https://raw.githubusercontent.com/comfyanonymous/ComfyUI/master/comfyui_screenshot.png
+
+dependencies: []
+
+annotations:
+  artifacthub.io/category: machine-learning
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/prerelease: "false"
