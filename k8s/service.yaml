@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: comfyui-wanvideo-service
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+spec:
+  type: LoadBalancer  # または NodePort、ClusterIP
+  selector:
+    app: comfyui-wanvideo
+  ports:
+    - name: http
+      port: 8188
+      targetPort: 8188
+      protocol: TCP
+      # NodePortの場合はnodePortを指定
+      # nodePort: 30188
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800  # 3時間

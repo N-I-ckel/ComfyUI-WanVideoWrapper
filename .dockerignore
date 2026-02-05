@@ -1,0 +1,86 @@
+# Git関連
+.git
+.gitignore
+.github
+
+# Python関連
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info
+dist
+build
+.eggs
+.pytest_cache
+.mypy_cache
+.tox
+.coverage
+.hypothesis
+
+# IDE関連
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ドキュメント
+*.md
+!README.md
+LICENSE
+
+# Docker関連
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Kubernetes関連
+k8s/
+*.k8s.yaml
+*.k8s.yml
+
+# 出力とキャッシュ
+output/
+samples*/
+runs/
+checkpoints/
+logs/
+temp/
+tmp/
+
+# モデルファイル（大容量）
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# データファイル
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.mp4
+*.avi
+*.mov
+*.wav
+*.mp3
+
+# テスト関連
+tests/
+test_*/
+*_test.py
+
+# 環境変数
+.env
+.env.local
+.env.*.local
+
+# その他
+node_modules/

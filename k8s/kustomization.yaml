@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: comfyui
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+commonLabels:
+  app: comfyui-wanvideo
+  version: "1.2.8"
+
+images:
+  - name: comfyui-wanvideo
+    newTag: latest
+
+# ConfigMapGeneratorを使用する場合
+# configMapGenerator:
+#   - name: comfyui-wanvideo-config
+#     literals:
+#       - NVIDIA_VISIBLE_DEVICES=all
+#       - COMFYUI_PORT=8188
+
+# SecretGeneratorを使用する場合
+# secretGenerator:
+#   - name: comfyui-wanvideo-secret
+#     literals:
+#       - HF_TOKEN=your_token_here

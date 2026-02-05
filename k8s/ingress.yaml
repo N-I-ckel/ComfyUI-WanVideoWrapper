@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: comfyui-wanvideo-ingress
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+  annotations:
+    # Nginx Ingress Controller用の設定
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"  # ファイルアップロード無制限
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/websocket-services: "comfyui-wanvideo-service"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "comfyui-session"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "10800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "10800"
+    # TLS設定（cert-manager使用時）
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx  # 環境に応じて調整
+  rules:
+    - host: comfyui.example.com  # 適切なドメイン名に変更
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: comfyui-wanvideo-service
+                port:
+                  number: 8188
+  # TLS設定
+  # tls:
+  #   - hosts:
+  #       - comfyui.example.com
+  #     secretName: comfyui-tls-secret

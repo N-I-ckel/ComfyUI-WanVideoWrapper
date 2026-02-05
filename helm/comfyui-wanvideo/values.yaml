@@ -1,0 +1,190 @@
+# Default values for comfyui-wanvideo
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+image:
+  repository: comfyui-wanvideo
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# ComfyUI設定
+comfyui:
+  port: 8188
+  args:
+    - "--listen"
+    - "0.0.0.0"
+    - "--port"
+    - "8188"
+  # 追加引数
+  # extraArgs:
+  #   - "--highvram"
+  #   - "--preview-method"
+  #   - "auto"
+
+# 環境変数
+env:
+  NVIDIA_VISIBLE_DEVICES: "all"
+  NVIDIA_DRIVER_CAPABILITIES: "compute,utility"
+  HF_HOME: "/root/.cache/huggingface"
+  TRANSFORMERS_CACHE: "/root/.cache/huggingface/transformers"
+  HF_HUB_CACHE: "/root/.cache/huggingface/hub"
+
+# Secretからの環境変数（オプション）
+envFromSecret: {}
+  # HF_TOKEN: ""
+  # HTTP_PROXY: ""
+  # HTTPS_PROXY: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 0
+
+securityContext:
+  capabilities:
+    add:
+      - SYS_ADMIN
+  # privileged: true
+  # runAsNonRoot: false
+  # runAsUser: 0
+
+service:
+  type: LoadBalancer
+  port: 8188
+  targetPort: 8188
+  annotations: {}
+  # sessionAffinity: ClientIP
+  # sessionAffinityConfig:
+  #   clientIP:
+  #     timeoutSeconds: 10800
+
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/websocket-services: "comfyui-wanvideo-service"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "comfyui-session"
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: comfyui.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: comfyui-tls
+  #    hosts:
+  #      - comfyui.example.com
+
+# リソース設定
+resources:
+  requests:
+    cpu: "4"
+    memory: "16Gi"
+    nvidia.com/gpu: "1"
+  limits:
+    cpu: "8"
+    memory: "32Gi"
+    nvidia.com/gpu: "1"
+
+# GPU設定
+gpu:
+  enabled: true
+  vendor: nvidia
+  count: 1
+
+# ノード選択
+nodeSelector:
+  accelerator: nvidia-gpu
+
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+
+affinity: {}
+
+# 永続化設定
+persistence:
+  models:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 100Gi
+    mountPath: /app/ComfyUI/models
+  output:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 50Gi
+    mountPath: /app/ComfyUI/output
+  huggingfaceCache:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    mountPath: /root/.cache/huggingface
+
+# Shared memory設定
+shm:
+  enabled: true
+  sizeLimit: 8Gi
+
+# ヘルスチェック
+livenessProbe:
+  httpGet:
+    path: /
+    port: 8188
+  initialDelaySeconds: 120
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 8188
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# オートスケーリング（GPUの場合は通常無効）
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# ConfigMapとして追加ファイルをマウント（オプション）
+configFiles: {}
+  # extra_model_paths.yaml: |
+  #   comfyui:
+  #     base_path: /mnt/models
+
+# 初期化コンテナ（モデルダウンロードなど）
+initContainers: []
+  # - name: download-models
+  #   image: alpine:latest
+  #   command: ["sh", "-c", "echo 'Download models here'"]
+  #   volumeMounts:
+  #     - name: models
+  #       mountPath: /models
+
+# サイドカーコンテナ
+sidecarContainers: []

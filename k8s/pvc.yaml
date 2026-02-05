@@ -1,0 +1,50 @@
+---
+# モデル用PersistentVolumeClaim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: comfyui-models-pvc
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi  # モデルサイズに応じて調整
+  # storageClassName: fast-ssd  # 環境に応じて設定
+
+---
+# 出力用PersistentVolumeClaim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: comfyui-output-pvc
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi  # 出力ファイル量に応じて調整
+  # storageClassName: standard
+
+---
+# Hugging Faceキャッシュ用PersistentVolumeClaim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: huggingface-cache-pvc
+  namespace: comfyui
+  labels:
+    app: comfyui-wanvideo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi  # キャッシュサイズに応じて調整
+  # storageClassName: standard
